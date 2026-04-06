@@ -254,46 +254,51 @@ Pastikan bahasa yang digunakan baku dan sesuai standar industri.
       break;
     }
 
-    case 'MARKETING_KIT':
-      const isVisualPrompt = taskConfig.marketingAsset.includes('Prompt Gambar') || taskConfig.marketingAsset.includes('Prompt Video');
-      
+    case 'MARKETING_KIT': {
+      const selectedChannels = (taskConfig.marketingChannels || 'sales_page|||instagram|||email|||whatsapp|||tiktok|||marketplace').split('|||').filter(Boolean);
+      const promoTypeLabel: Record<string, string> = {
+        launch: 'Product Launch (Peluncuran Perdana)',
+        flash_sale: 'Flash Sale (Diskon Waktu Terbatas)',
+        webinar: 'Webinar / Live Selling',
+        evergreen: 'Evergreen (Penjualan Berkelanjutan)',
+        relaunch: 'Re-launch (Peluncuran Ulang)',
+      };
+      const priceNote = taskConfig.marketingPrice ? `- Harga Produk: ${taskConfig.marketingPrice}` : '';
+
       taskInstruction = `
 MODE TUGAS: MARKETING KIT GENERATOR — INDONESIA EDITION
 ${styleReminder}
 
-Saya membutuhkan materi pemasaran yang persuasif untuk menjual ebook/produk ini di pasar INDONESIA.
-Anda bertindak sebagai **Expert Copywriter Indonesia** dan **Digital Marketing Strategist**.
+Anda bertindak sebagai **Expert Copywriter Indonesia** dan **Digital Marketing Strategist** yang berpengalaman menjual produk digital di pasar Indonesia.
 
 === DATA PRODUK ===
 - Produk: Ebook "${projectData.judul}"
-- Target: ${projectData.target}
-- Masalah yang diselesaikan: ${projectData.painPoint}
+- Target Pembaca: ${projectData.target}
+- Masalah yang Diselesaikan: ${projectData.painPoint}
 - Topik: ${projectData.topik}
-- Angle/Hook Khusus: ${taskConfig.marketingAngle || 'Fokus pada Transformasi & Kemudahan'}
+- Tipe Promosi: ${promoTypeLabel[taskConfig.marketingPromoType || 'launch']}
+${priceNote}
+- Angle/Hook Utama: ${taskConfig.marketingAngle || 'Fokus pada Transformasi & Kemudahan'}
 
 === INSTRUKSI ===
-${isVisualPrompt ? `
-**TUGAS: GENERATE AI IMAGE/VIDEO PROMPT**
-Buatlah **Prompt Teknis dalam Bahasa Inggris** untuk Midjourney/DALL-E/Runway.
-Struktur: Subject + Environment + Style + Parameters (--ar 16:9).
-Buat 3 Variasi Prompt yang berbeda.
-` : `
-Tulis SELURUH 7 section berikut secara lengkap dan BERURUTAN.
-Gunakan PERSIS pemisah === untuk setiap section.
-`}
+Tulis HANYA section yang diminta berikut — secara lengkap dan BERURUTAN.
+Gunakan PERSIS pemisah ===== untuk setiap section.
+Setiap section harus disesuaikan dengan tipe promosi: **${promoTypeLabel[taskConfig.marketingPromoType || 'launch']}**.
 
-${!isVisualPrompt ? `
+${selectedChannels.includes('sales_page') ? `
 ===== SALES PAGE COPY =====
 Tulis sales page copy panjang menggunakan formula PAS/AIDA.
-- Headline kuat yang menarik perhatian
-- Opening: identifikasi masalah target
-- Agitate: perbesar rasa sakit (pain)
+- Headline kuat yang menarik perhatian (sesuaikan dengan tipe promosi: ${promoTypeLabel[taskConfig.marketingPromoType || 'launch']})
+- Opening: identifikasi masalah target "${projectData.target}"
+- Agitate: perbesar rasa sakit (pain point)
 - Solution: ebook ini sebagai solusinya
-- Bullet benefits (minimal 7 poin)
-- Social proof placeholder
-- CTA yang kuat
+- Bullet benefits (minimal 7 poin konkret)
+- Social proof placeholder (testimoni, angka, dll)
+- CTA yang kuat${taskConfig.marketingPrice ? ` dengan harga ${taskConfig.marketingPrice}` : ''}
 - Bahasa: conversational, bukan kaku
+` : ''}
 
+${selectedChannels.includes('instagram') ? `
 ===== POSTINGAN INSTAGRAM =====
 Buat 3 variasi caption Instagram (panjang, sedang, pendek):
 - Caption Panjang (200+ kata): storytelling + hook kuat + CTA ke bio link
@@ -301,7 +306,10 @@ Buat 3 variasi caption Instagram (panjang, sedang, pendek):
 - Caption Pendek (30-50 kata): one-liner hook + CTA
 - 15 hashtag Indonesia yang relevan (mix populer + niche)
 - Ide untuk stories: 5 slide konten teaser
+Sesuaikan tone dengan tipe promosi: ${promoTypeLabel[taskConfig.marketingPromoType || 'launch']}.
+` : ''}
 
+${selectedChannels.includes('linkedin') ? `
 ===== POSTINGAN LINKEDIN =====
 Tulis post LinkedIn profesional:
 - Hook kalimat pertama yang memancing klik "lihat selengkapnya"
@@ -309,14 +317,18 @@ Tulis post LinkedIn profesional:
 - 5 insight/tips dari ebook sebagai value teaser
 - CTA soft-sell (bukan hard-sell) ke ebook
 - Tone: profesional tapi personal, bukan corporate kaku
+` : ''}
 
+${selectedChannels.includes('email') ? `
 ===== EMAIL MARKETING =====
-Tulis sequence email 3-bagian:
+Tulis sequence email 3-bagian (sesuai konteks: ${promoTypeLabel[taskConfig.marketingPromoType || 'launch']}):
 EMAIL 1 — Welcome/Teaser: subject line + body perkenalan + cliffhanger
 EMAIL 2 — Value/Edukasi: subject line + 1 insight besar dari ebook + soft CTA
-EMAIL 3 — Penawaran/Closing: subject line + urgency + hard CTA + PS menarik
+EMAIL 3 — Penawaran/Closing: subject line + urgency + hard CTA${taskConfig.marketingPrice ? ` dengan harga ${taskConfig.marketingPrice}` : ''} + PS menarik
 Format: [SUBJECT: ...] diikuti body email.
+` : ''}
 
+${selectedChannels.includes('whatsapp') ? `
 ===== BROADCAST WHATSAPP =====
 Buat 5 pesan WhatsApp untuk pasar Indonesia (170 juta pengguna, open rate 98%):
 PESAN 1 — Broadcast Promosi Utama (max 300 karakter, langsung ke poin)
@@ -325,7 +337,9 @@ PESAN 3 — Testimonial/Social Proof (format WA-friendly)
 PESAN 4 — Last Call / Urgency (closing penawaran)
 PESAN 5 — Template Auto-Reply FAQ (5 Q&A paling sering ditanya)
 Gunakan emoji secukupnya. Bahasa santai tapi profesional khas Indonesia.
+` : ''}
 
+${selectedChannels.includes('tiktok') ? `
 ===== TIKTOK SCRIPT =====
 Buat konten TikTok untuk pasar Indonesia (194 JUTA pengguna, pasar terbesar dunia):
 HOOK KALIMAT PERTAMA (5 versi alternatif, max 10 kata, harus bikin penonton STOP scroll):
@@ -348,7 +362,9 @@ IDE KONTEN 7 VIDEO dari ebook ini:
 ... dst
 
 20 HASHTAG TIKTOK INDONESIA yang relevan (mix trending + niche)
+` : ''}
 
+${selectedChannels.includes('marketplace') ? `
 ===== TOKOPEDIA SHOPEE LISTING =====
 Buat listing produk digital untuk Tokopedia & Shopee (platform jual ebook #1 Indonesia):
 
@@ -371,12 +387,21 @@ TAG/KEYWORD SHOPEE (10-15 tag untuk muncul di search):
 [tag1, tag2, ...]
 
 REKOMENDASI HARGA (dalam Rupiah, berdasarkan segmen target):
-- Harga Normal: Rp [...]
+${taskConfig.marketingPrice ? `- Harga Referensi dari User: ${taskConfig.marketingPrice}` : `- Harga Normal: Rp [...]`}
 - Harga Promo/Flash Sale: Rp [...]
 - Strategi bundling (jika relevan)
 ` : ''}
+
+${selectedChannels.includes('visual_ai') ? `
+===== AI VISUAL PROMPT =====
+**TUGAS: GENERATE AI IMAGE/VIDEO PROMPT**
+Buatlah **Prompt Teknis dalam Bahasa Inggris** untuk Midjourney/DALL-E/Runway.
+Struktur: Subject + Environment + Style + Parameters (--ar 16:9).
+Buat 3 Variasi Prompt — satu untuk cover ebook, satu untuk iklan sosial media, satu untuk konten TikTok/Reels.
+` : ''}
 `;
       break;
+    }
 
     case 'PROMPT_PACK': {
       const packWorkflowDetails: Record<string, { label: string; flow: string; steps: string[] }> = {

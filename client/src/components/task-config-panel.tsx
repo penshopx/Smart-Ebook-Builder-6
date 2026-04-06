@@ -1258,36 +1258,106 @@ export function TaskConfigPanel({
           </div>
         );
 
-      case 'MARKETING_KIT':
+      case 'MARKETING_KIT': {
+        const MARKETING_CHANNELS = [
+          { id: 'sales_page',  label: '🛒 Sales Page / Landing Page',       desc: 'Copy panjang formula PAS/AIDA untuk halaman penjualan' },
+          { id: 'instagram',   label: '📸 Instagram (Caption + Hashtag)',    desc: '3 variasi caption (panjang/sedang/pendek) + 15 hashtag + ide Stories' },
+          { id: 'linkedin',    label: '💼 LinkedIn Authority Post',          desc: 'Post profesional dengan storytelling + insight teaser' },
+          { id: 'email',       label: '📧 Email Marketing (3 Email)',        desc: 'Sequence Welcome → Value → Closing dengan subject line' },
+          { id: 'whatsapp',    label: '💬 Broadcast WhatsApp (5 Pesan)',     desc: 'Pesan promosi, follow-up, social proof, last call, FAQ auto-reply' },
+          { id: 'tiktok',      label: '🎵 TikTok (Script + Hashtag)',        desc: '5 hook alternatif + script 60 detik + ide 7 video + 20 hashtag' },
+          { id: 'marketplace', label: '🏪 Marketplace (Tokopedia/Shopee)',   desc: 'Judul listing + deskripsi persuasif + FAQ + tag + rekomendasi harga' },
+          { id: 'visual_ai',   label: '🎨 AI Prompt (Gambar & Video)',       desc: '3 variasi prompt Midjourney/DALL-E/Runway untuk visual promo' },
+        ];
+
+        const selectedChannels = (taskConfig.marketingChannels || '').split('|||').filter(Boolean);
+        const toggleChannel = (id: string) => {
+          const parts = (taskConfig.marketingChannels || '').split('|||').filter(Boolean);
+          const updated = parts.includes(id) ? parts.filter(p => p !== id) : [...parts, id];
+          onTaskConfigChange('marketingChannels', updated.join('|||'));
+        };
+
         return (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Jenis Aset Marketing</Label>
-              <Select
-                value={taskConfig.marketingAsset}
-                onValueChange={(value) => onTaskConfigChange('marketingAsset', value)}
-              >
-                <SelectTrigger data-testid="select-marketing-asset">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {MARKETING_ASSETS.map((asset) => (
-                    <SelectItem key={asset} value={asset}>{asset}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <div className="space-y-5">
+
+            {/* PILIH CHANNEL */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Pilih Channel yang Dibuat</p>
+                {selectedChannels.length > 0 && (
+                  <span className="text-xs text-primary">({selectedChannels.length} channel aktif)</span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 gap-2" data-testid="marketing-channels">
+                {MARKETING_CHANNELS.map((ch) => {
+                  const isSelected = selectedChannels.includes(ch.id);
+                  return (
+                    <div
+                      key={ch.id}
+                      className={cn("flex items-start gap-2.5 px-3 py-2.5 rounded-md border cursor-pointer transition-colors", isSelected ? "bg-primary/5 border-primary/30" : "hover:bg-muted/40 border-transparent")}
+                      onClick={() => toggleChannel(ch.id)}
+                      data-testid={`checkbox-mkt-channel-${ch.id}`}
+                    >
+                      <Checkbox checked={isSelected} className="mt-0.5 shrink-0" />
+                      <div>
+                        <p className={cn("text-sm leading-tight", isSelected ? "font-medium text-foreground" : "text-muted-foreground")}>{ch.label}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{ch.desc}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {selectedChannels.length === 0 && (
+                <p className="text-xs text-destructive">Pilih minimal 1 channel untuk generate.</p>
+              )}
             </div>
-            <div className="space-y-2">
-              <Label>Angle/Hook Khusus</Label>
-              <Input
-                placeholder="Contoh: Fokus pada Transformasi, Urgency, FOMO, Social Proof..."
-                value={taskConfig.marketingAngle}
-                onChange={(e) => onTaskConfigChange('marketingAngle', e.target.value)}
-                data-testid="input-marketing-angle"
-              />
+
+            {/* INFO PRODUK & PROMO */}
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Detail Produk & Promosi</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Tipe Promosi</Label>
+                  <Select
+                    value={taskConfig.marketingPromoType || 'launch'}
+                    onValueChange={(value) => onTaskConfigChange('marketingPromoType', value)}
+                  >
+                    <SelectTrigger data-testid="select-marketing-promo-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="launch">🚀 Product Launch — peluncuran perdana</SelectItem>
+                      <SelectItem value="flash_sale">⚡ Flash Sale — diskon waktu terbatas</SelectItem>
+                      <SelectItem value="webinar">🎤 Webinar / Live Selling — promosi lewat event</SelectItem>
+                      <SelectItem value="evergreen">🌿 Evergreen — penjualan berkelanjutan</SelectItem>
+                      <SelectItem value="relaunch">🔄 Re-launch — peluncuran ulang/update</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Harga Produk <span className="text-muted-foreground text-xs">(opsional)</span></Label>
+                  <Input
+                    placeholder="Contoh: Rp 99.000 (normal), Rp 49.000 (promo)"
+                    value={taskConfig.marketingPrice || ''}
+                    onChange={(e) => onTaskConfigChange('marketingPrice', e.target.value)}
+                    data-testid="input-marketing-price"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Angle / Hook Utama <span className="text-muted-foreground text-xs">(opsional — makin spesifik makin baik)</span></Label>
+                <Input
+                  placeholder="Contoh: Fokus pada Urgency & FOMO, atau Social Proof dari 500+ pembaca, atau Anti-mainstream approach"
+                  value={taskConfig.marketingAngle}
+                  onChange={(e) => onTaskConfigChange('marketingAngle', e.target.value)}
+                  data-testid="input-marketing-angle"
+                />
+              </div>
             </div>
+
           </div>
         );
+      }
 
       case 'EXTEND_TEXT':
         return (
@@ -2585,7 +2655,11 @@ export function TaskConfigPanel({
         return `${packLabelMap[taskConfig.packType] || taskConfig.packType} | ${taskConfig.packNumPrompts || 5} prompt | ${aiMap[taskConfig.packAiTool || 'chatgpt']} | ${techCount} teknik`;
       }
       case 'GPT_BUILDER': return 'Buat system prompt untuk chatbot berbasis ebook';
-      case 'MARKETING_KIT': return 'Buat materi marketing untuk promosi ebook';
+      case 'MARKETING_KIT': {
+        const chCount = (taskConfig.marketingChannels || '').split('|||').filter(Boolean).length;
+        const promoLabel: Record<string, string> = { launch: 'Launch', flash_sale: 'Flash Sale', webinar: 'Webinar', evergreen: 'Evergreen', relaunch: 'Re-launch' };
+        return `${promoLabel[taskConfig.marketingPromoType || 'launch']} | ${chCount} channel${taskConfig.marketingPrice ? ` | ${taskConfig.marketingPrice}` : ''}`;
+      }
       case 'EXTEND_TEXT': return 'Kembangkan teks pendek menjadi konten yang lebih lengkap';
       case 'MINI_APP_BUILDER': return 'Rancang blueprint mini app interaktif dari konten ebook';
       case 'QUIZ_MAKER': return 'Buat soal kuis & asesmen lengkap dari materi ebook';
