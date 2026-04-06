@@ -860,7 +860,7 @@ export const taskConfigSchema = z.object({
   packDepth: z.string().default('intermediate'),
   packLanguage: z.string().default('indonesia'),
   packCustomContext: z.string().default(''),
-  packCategory: z.string().default('content'),
+  packCategory: z.string().default(''),
   courseDuration: z.string().default('4 Minggu'),
   courseFormat: z.string().default('Video + Worksheet'),
   courseGoal: z.string().default(''),

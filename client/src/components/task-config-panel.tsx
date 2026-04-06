@@ -923,13 +923,13 @@ export function TaskConfigPanel({
               <div className="flex flex-wrap gap-1.5">
                 {(['Semua', 'content', 'marketing', 'business', 'education', 'custom'] as const).map(cat => {
                   const catLabel: Record<string, string> = { Semua: 'Semua', content: '✍️ Konten', marketing: '📢 Marketing', business: '💼 Bisnis', education: '🎓 Edukasi', custom: '✏️ Kustom' };
-                  const activeCat = taskConfig.packCategory || 'content';
-                  const isActive = cat === 'Semua' ? false : activeCat === cat;
+                  const activeCat = taskConfig.packCategory || '';
+                  const isActive = cat === 'Semua' ? activeCat === '' : activeCat === cat;
                   return (
                     <button
                       key={cat}
-                      className={cn("text-xs px-2.5 py-1 rounded-full border transition-colors", cat === 'Semua' ? "border-border hover:bg-muted" : isActive ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted")}
-                      onClick={() => cat !== 'Semua' && onTaskConfigChange('packCategory', cat)}
+                      className={cn("text-xs px-2.5 py-1 rounded-full border transition-colors", isActive ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted")}
+                      onClick={() => onTaskConfigChange('packCategory', cat === 'Semua' ? '' : cat)}
                       data-testid={`filter-pack-cat-${cat}`}
                     >
                       {catLabel[cat]}
@@ -940,7 +940,7 @@ export function TaskConfigPanel({
 
               <div className="grid grid-cols-1 gap-2 max-h-64 overflow-y-auto pr-1" data-testid="pack-workflow-list">
                 {Object.entries(PACK_WORKFLOW_MAP)
-                  .filter(([, v]) => !taskConfig.packCategory || taskConfig.packCategory === 'content' || v.category === taskConfig.packCategory || taskConfig.packCategory === 'Semua')
+                  .filter(([, v]) => !taskConfig.packCategory || v.category === taskConfig.packCategory)
                   .map(([key, val]) => {
                     const isSelected = taskConfig.packType === key;
                     return (
