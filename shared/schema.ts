@@ -923,9 +923,13 @@ export const taskConfigSchema = z.object({
   landingPageStyle: z.string().default('long-form'),
   landingPageGoal: z.string().default('sell'),
   landingPagePrice: z.string().default(''),
+  landingPageOriginalPrice: z.string().default(''),
   landingPageBonuses: z.string().default(''),
   landingPageCTA: z.string().default('Beli Sekarang'),
   landingPageOutputFormat: z.string().default('copy'),
+  landingPageGuaranteeType: z.string().default('30_days'),
+  landingPageUrgencyType: z.string().default('batas_waktu'),
+  landingPageSections: z.string().default('attention_headline|||early_cta|||the_problem|||problem_agitate|||the_solution|||the_promise|||paint_a_picture|||what_you_learn|||what_you_get|||for_who|||objection_handling|||myth_buster|||case_study|||author_bio|||price_anchoring|||bonus|||guarantee|||recap_offer|||urgency|||faq|||closing_cta'),
 });
 
 export const extendConfigSchema = z.object({

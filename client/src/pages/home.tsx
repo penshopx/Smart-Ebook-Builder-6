@@ -176,9 +176,13 @@ const defaultTaskConfig: TaskConfig = {
   landingPageStyle: 'long-form',
   landingPageGoal: 'sell',
   landingPagePrice: '',
+  landingPageOriginalPrice: '',
   landingPageBonuses: '',
   landingPageCTA: 'Beli Sekarang',
   landingPageOutputFormat: 'copy',
+  landingPageGuaranteeType: '30_days',
+  landingPageUrgencyType: 'batas_waktu',
+  landingPageSections: 'attention_headline|||early_cta|||the_problem|||problem_agitate|||the_solution|||the_promise|||paint_a_picture|||what_you_learn|||what_you_get|||for_who|||objection_handling|||myth_buster|||case_study|||author_bio|||price_anchoring|||bonus|||guarantee|||recap_offer|||urgency|||faq|||closing_cta',
 };
 
 const defaultExtendConfig: ExtendConfig = {

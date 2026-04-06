@@ -1532,118 +1532,366 @@ ${selectedSpecials.length > 0 ? selectedSpecials.map(id => specialElementMap[id]
     }
 
     case 'LANDING_PAGE': {
-      const lpStyle = taskConfig.landingPageStyle || 'long-form';
-      const lpGoal = taskConfig.landingPageGoal || 'sell';
-      const lpPrice = taskConfig.landingPagePrice || '(harga belum ditentukan)';
-      const lpCTA = taskConfig.landingPageCTA || 'Beli Sekarang';
-      const lpBonuses = taskConfig.landingPageBonuses?.trim()
-        ? taskConfig.landingPageBonuses.split('\n').filter(Boolean).map((b, i) => `  ${i + 1}. ${b.trim()}`).join('\n')
-        : '  (tidak ada bonus tambahan)';
-      const lpFormat = taskConfig.landingPageOutputFormat || 'copy';
+      const lpStyle     = taskConfig.landingPageStyle || 'long-form';
+      const lpGoal      = taskConfig.landingPageGoal || 'sell';
+      const lpPrice     = taskConfig.landingPagePrice || '(akan ditentukan)';
+      const lpOrigPrice = taskConfig.landingPageOriginalPrice || '';
+      const lpCTA       = taskConfig.landingPageCTA || 'Beli Sekarang';
+      const lpFormat    = taskConfig.landingPageOutputFormat || 'sections';
+      const lpGuarantee = taskConfig.landingPageGuaranteeType || '30_days';
+      const lpUrgency   = taskConfig.landingPageUrgencyType || 'batas_waktu';
+      const lpSections  = (taskConfig.landingPageSections || 'attention_headline|||the_problem|||problem_agitate|||the_solution|||the_promise|||paint_a_picture|||what_you_learn|||what_you_get|||for_who|||objection_handling|||price_anchoring|||guarantee|||faq|||closing_cta').split('|||').filter(Boolean);
+
+      const lpBonusesList = taskConfig.landingPageBonuses?.trim()
+        ? taskConfig.landingPageBonuses.split('\n').filter(Boolean)
+        : [];
 
       const lpStyleDesc: Record<string, string> = {
-        'long-form': 'Long-Form Sales Letter — copy panjang yang persuasif, menggunakan formula AIDA dan PAS',
-        'short': 'Short Copy — ringkas, langsung ke manfaat, cocok untuk retargeting atau audiens yang sudah aware',
-        'vsl': 'VSL Page — halaman dengan fokus pada video, copy pendukung video sales letter',
-        'webinar': 'Webinar Registration Page — dorong pendaftaran webinar/kelas gratis',
+        'long-form': 'Long-Form Sales Letter — copy panjang dan persuasif yang membangun koneksi emosional mendalam',
+        'vsl': 'VSL Page — pendukung Video Sales Letter, copy ringkas + CTA yang mengelilingi video utama',
+        'webinar': 'Webinar Registration Page — dorong pendaftaran acara gratis dengan urgency dan benefit yang jelas',
+        'short': 'Short Copy — ringkas dan langsung, cocok untuk retargeting audiens yang sudah aware',
       };
       const lpGoalDesc: Record<string, string> = {
-        'sell': 'langsung closing — arahkan pembaca untuk membeli',
-        'lead': 'kumpulkan email/WhatsApp — tawarkan lead magnet gratis',
-        'webinar': 'daftar webinar gratis — dorong pendaftaran acara',
-        'waitlist': 'masuk waitlist — bangun antisipasi produk yang akan segera launch',
+        'sell': 'DIRECT SELLING — closing langsung, setiap kata mendorong pembaca untuk membeli',
+        'lead': 'LEAD GENERATION — kumpulkan email/WhatsApp dengan lead magnet gratis yang berharga',
+        'webinar': 'WEBINAR REGISTRATION — daftar acara gratis, bangun antusiasme dan rasa eksklusif',
+        'waitlist': 'WAITLIST / PRE-LAUNCH — bangun antisipasi, buat pembaca merasa akan ketinggalan',
       };
-      const lpOutputDesc: Record<string, string> = {
-        'copy': 'Tulis sebagai COPY SAJA — teks bersih tanpa HTML, siap dipaste ke Notion/Google Docs/Canva/builder apapun.',
-        'html': 'Tulis sebagai HTML LENGKAP dengan inline CSS — struktur <section> per bagian, warna, font, tombol yang menarik. Siap upload.',
-        'sections': 'Tulis DIPISAH PER SEKSI dengan judul jelas: [HERO], [PROBLEM], [SOLUTION], [FEATURES], [TESTIMONIAL], [PRICING], [FAQ], [CTA].',
+      const lpGuaranteeDesc: Record<string, string> = {
+        '30_days': 'GARANSI UANG KEMBALI 30 HARI PENUH — tidak puas, kami kembalikan 100% tanpa pertanyaan',
+        '14_days': 'GARANSI UANG KEMBALI 14 HARI — coba tanpa risiko selama dua minggu penuh',
+        '7_days':  'GARANSI UANG KEMBALI 7 HARI — coba, jika tidak sesuai harapan, kami refund penuh',
+        'satisfaction': 'GARANSI KEPUASAN PENUH — kami tidak berhenti membantu sampai Anda puas',
+        'none': '(tanpa garansi formal)',
+      };
+      const lpUrgencyDesc: Record<string, string> = {
+        'batas_waktu':    'BATAS WAKTU — penawaran ini hanya tersedia sampai [tanggal/jam], setelah itu harga kembali normal',
+        'batas_stok':     'BATAS STOK/KUOTA — hanya tersedia untuk [jumlah] pembeli pertama, setelah penuh tertutup',
+        'kenaikan_harga': 'KENAIKAN HARGA SEGERA — harga saat ini adalah yang terendah, akan naik setelah [waktu]',
+        'early_bird':     'EARLY BIRD SPESIAL — harga eksklusif untuk yang pertama kali bergabung sebelum [tanggal]',
+        'tanpa':          '',
+      };
+      const lpOutputInstr: Record<string, string> = {
+        'sections': 'Tulis DIPISAH PER SEKSI dengan header ===== NAMA SEKSI ===== yang jelas. Setiap seksi berdiri sendiri dan mudah di-copy terpisah.',
+        'copy':     'Tulis sebagai COPY MENGALIR SATU DOKUMEN — teks bersih, paragraf mengalir, siap paste ke builder apapun.',
+        'html':     'Tulis sebagai HTML LENGKAP dengan inline CSS — gunakan <section>, warna brand yang menarik, tombol CTA, responsif. Siap upload.',
       };
 
       taskInstruction = `
-MODE TUGAS: LANDING PAGE GENERATOR
+MODE TUGAS: LANDING PAGE GENERATOR — CURIOSITY-DRIVEN COPYWRITING
 ${styleReminder}
 
-Buatkan landing page ${lpStyleDesc[lpStyle]} untuk menjual ebook bertema "${projectData.topik}".
+Anda adalah **Master Copywriter Indonesia** spesialis landing page dengan track record konversi tinggi. Tugas Anda membuat landing page ${lpStyleDesc[lpStyle]}.
+
+Filosofi penulisan: **Jangan jual produknya — jual transformasinya. Bangkitkan rasa penasaran, validasi rasa sakit, tunjukkan jalan keluar, dan buat pembaca merasa RUGI jika tidak bertindak.**
 
 === BRIEF PRODUK ===
-- Judul Ebook: **${projectData.judul || projectData.topik}**
+- Judul: **"${projectData.judul || projectData.topik}"**
 - Topik: ${projectData.topik}
-- Target Pembaca: ${projectData.target || 'Umum'}
-- Bahasa: ${projectData.bahasa || 'Indonesia'}
-- Harga: **${lpPrice}**
-- Tujuan Landing Page: **${lpGoalDesc[lpGoal]}**
+- Industri: ${projectData.industri || 'Umum'}
+- Target: ${projectData.target || 'Profesional Indonesia'}
+- Pain Point Utama: ${projectData.painPoint || 'tantangan dalam bidang ' + projectData.topik}
+- Tujuan LP: **${lpGoalDesc[lpGoal]}**
+- Harga Jual: **${lpPrice}**${lpOrigPrice ? `\n- Harga Normal/Coret: **${lpOrigPrice}** (untuk price anchoring)` : ''}
 - Tombol CTA: **"${lpCTA}"**
-${lpBonuses !== '  (tidak ada bonus tambahan)' ? `\nBonus yang disertakan:\n${lpBonuses}` : ''}
+- Garansi: ${lpGuaranteeDesc[lpGuarantee]}${lpUrgency !== 'tanpa' ? `\n- Urgency: ${lpUrgencyDesc[lpUrgency]}` : ''}
+${lpBonusesList.length > 0 ? `- Bonus yang disertakan:\n${lpBonusesList.map((b, i) => `  ${i + 1}. ${b.trim()}`).join('\n')}` : ''}
 
 === FORMAT OUTPUT ===
-${lpOutputDesc[lpFormat]}
+${lpOutputInstr[lpFormat]}
 
-=== STRUKTUR WAJIB (sesuaikan dengan tipe ${lpStyle}) ===
+=== INSTRUKSI PENULISAN GLOBAL ===
+- Gunakan bahasa Indonesia yang NATURAL dan CONVERSATIONAL — seperti ngobrol dengan teman cerdas, bukan brosur korporat
+- Sisipkan angka dan spesifikasi konkret — lebih persuasif dari kata-kata umum
+- Setiap paragraf harus MENARIK untuk dibaca sampai akhir — gunakan cliffhanger, pertanyaan retoris, atau pernyataan mengejutkan
+- Panjang setiap seksi: TIDAK BOLEH terlalu pendek. Setiap seksi minimal 150-300 kata, kecuali yang memang singkat by design
 
-**1. HERO SECTION**
-- Headline utama (kuat, benefit-driven, max 10 kata)
-- Subheadline (perjelas proposi nilai, 1-2 kalimat)
-- CTA pertama: "**${lpCTA}**"
+=== SEKSI LANDING PAGE ===
+Tulis HANYA seksi berikut, secara berurutan:
 
-**2. PAIN POINT / PROBLEM AGITATION**
-- Gambarkan masalah yang dirasakan target pembaca dengan empatik
-- Gunakan teknik "Before & After" atau "Problem → Agitate → Solve"
-- 3-5 bullet point masalah yang relatable
+${lpSections.includes('attention_headline') ? `
+===== ① ATTENTION HEADLINE =====
+Tulis headline yang MENGHENTIKAN SCROLL dalam 0.3 detik pertama.
+STRUKTUR:
+- Pre-headline (1 kalimat pendek, bangun konteks atau timbulkan rasa penasaran)
+- HEADLINE UTAMA (bold, max 12 kata, harus mengandung: manfaat besar ATAU rasa sakit yang relatable ATAU fakta mengejutkan)
+- Sub-headline (1-2 kalimat yang memperjelas promise dan siapa yang bicara)
+- Social proof mini (contoh: "Sudah dibaca oleh [X] profesional di Indonesia")
+CATATAN: Hindari headline generik. Buat 3 alternatif headline, tandai yang terkuat.
+` : ''}
 
-**3. SOLUSI & UNIQUE VALUE PROPOSITION**
-- Perkenalkan ebook sebagai solusi
-- Apa yang membuatnya BERBEDA dari solusi lain
-- Satu kalimat positioning yang kuat
+${lpSections.includes('early_cta') ? `
+===== ② SUMMARY & CTA AWAL =====
+Untuk pembaca yang SUDAH SIAP membeli — jangan paksa mereka scroll jauh.
+STRUKTUR:
+- 3 bullet point manfaat terbesar (format: ✅ [manfaat konkret dalam 1 kalimat])
+- Nilai penawaran singkat (ebook + bonus jika ada)
+- Tombol CTA pertama: **"${lpCTA}"**
+- Micro-copy di bawah tombol: hilangkan keraguan (contoh: "Akses langsung setelah pembayaran" atau "Tanpa langganan, bayar sekali saja")
+` : ''}
 
-**4. FITUR & MANFAAT (Isi Ebook)**
-Buat dalam 2 format:
-- Daftar BAB / Isi Ebook (apa yang dipelajari)
-- Manfaat konkret setelah membaca (transformasi)
+${lpSections.includes('the_problem') ? `
+===== ③ THE PROBLEM — Validasi Rasa Sakit =====
+Tujuan: Buat pembaca berpikir "Ini PERSIS yang saya rasakan!" — validasi, bukan menghakimi.
+STRUKTUR:
+- Opening dengan pertanyaan yang sangat relatable (buat pembaca mengangguk setuju)
+- Gambarkan situasi/kondisi sehari-hari yang menjadi masalah dengan detail sensoris
+- 4-5 bullet point masalah yang spesifik (bukan generik) — gunakan bahasa yang dipakai target market
+- Kalimat penutup yang memvalidasi perasaan mereka: "Anda tidak sendirian. Dan ini bukan salah Anda."
+PANJANG: Minimal 200 kata. Gunakan empati, bukan simpati.
+` : ''}
 
-**5. UNTUK SIAPA EBOOK INI**
-- ✅ Cocok untuk: [3-5 profil ideal]
-- ❌ Bukan untuk: [1-2 yang tidak cocok]
+${lpSections.includes('problem_agitate') ? `
+===== ④ AGITASI MASALAH & TRANSISI =====
+Tujuan: Perbesar konsekuensi jika masalah TERUS DIBIARKAN — lalu buka harapan.
+STRUKTUR:
+- "Bayangkan 1 tahun lagi jika tidak ada yang berubah..." — gambarkan skenario terburuk yang realistis
+- Biaya tersembunyi dari tidak bertindak (waktu, uang, kesempatan yang hilang)
+- 3 konsekuensi konkret yang paling ditakuti target market
+- KALIMAT TRANSISI yang powerful: dari masalah menuju solusi — buat jembatan harapan
+- Mulai teaser solusi: "Tapi bagaimana jika ada cara yang berbeda..."
+PANJANG: 150-250 kata. Tone: serius tapi tidak menakut-nakuti secara berlebihan.
+` : ''}
 
-**6. TESTIMONI TEMPLATE**
-Buat 3 contoh testimoni fiktif yang realistis (untuk placeholder):
-Format: "[Kutipan] — Nama, Pekerjaan, Kota"
+${lpSections.includes('the_solution') ? `
+===== ⑤ THE SOLUTION — Reveal Produk =====
+Tujuan: Perkenalkan produk sebagai solusi yang TEPAT dan BERBEDA.
+STRUKTUR:
+- Reveal produk dengan drama yang tepat: "Memperkenalkan: [Nama Produk]"
+- ONE-LINER positioning: dalam satu kalimat, jelaskan apa ini dan untuk siapa
+- Apa yang membuat ini BERBEDA dari solusi lain yang pernah mereka coba
+- Metafora atau analogi yang mempermudah pemahaman nilai produk
+- Bukti mini mengapa solusi ini bekerja (prinsip/metodologi di baliknya)
+PANJANG: 150-200 kata. Tone: confident, bukan arogan.
+` : ''}
 
-**7. TENTANG PENULIS (Author Bio)**
-- Tulis template bio singkat yang bisa dikustomisasi
-- Highlight kredibilitas & pengalaman relevan
+${lpSections.includes('the_promise') ? `
+===== ⑥ THE PROMISE — Janji Transformasi =====
+Tujuan: Buat pembaca YAKIN perubahan nyata akan terjadi — spesifik dan terukur.
+STRUKTUR:
+- "Setelah [menggunakan/membaca] ini, Anda akan mampu..."
+- 5-7 promise konkret dalam format bullet — gunakan angka dan timeframe spesifik
+  Contoh: "✓ Dalam 7 hari pertama, Anda sudah bisa [hasil konkret]"
+- Before & After yang visual: gambaran jelas kondisi sebelum vs sesudah
+- Kalimat penutup yang mengikat janji: "Inilah komitmen kami kepada Anda."
+PANJANG: 150-200 kata.
+` : ''}
 
-${lpBonuses !== '  (tidak ada bonus tambahan)' ? `**8. BONUS SECTION**
-Tampilkan bonus dengan nilai yang dirasakan:
-- Nama bonus
-- Deskripsi singkat
-- Nilai normal (buat estimasi wajar)\n` : ''}
+${lpSections.includes('paint_a_picture') ? `
+===== ⑦ PAINT A PICTURE — Visualisasi Masa Depan =====
+Tujuan: Aktivasi imajinasi pembaca — buat mereka MERASAKAN versi terbaik diri mereka.
+STRUKTUR:
+- Pembuka dengan "Bayangkan..." atau "Coba bayangkan sejenak..."
+- Narasi vivid 3-4 paragraf tentang kehidupan/karier/bisnis setelah transformasi
+  (Gunakan detail sensoris: apa yang mereka lihat, rasakan, dengar, capai)
+- Kontras: "Sementara saat ini... [kondisi sekarang], di masa depan... [versi ideal]"
+- Kalimat penutup yang menghubungkan gambaran itu dengan produk
+PANJANG: 200-300 kata. Ini adalah bagian EMOSIONAL terkuat — jangan dipersingkat.
+` : ''}
 
-**${lpBonuses !== '  (tidak ada bonus tambahan)' ? '9' : '8'}. HARGA & PENAWARAN**
-- Tampilkan harga: **${lpPrice}**
-- Jika ada coret harga asli — buat estimasi yang masuk akal
-- Highlight nilai total (ebook + bonus)
-- Urgency copy (stok terbatas / penawaran waktu terbatas)
-- Tombol CTA besar: "**${lpCTA}**"
+${lpSections.includes('what_you_learn') ? `
+===== ⑧ YANG AKAN DIPELAJARI — Isi & Kurikulum =====
+Tujuan: Perjelas APA yang ada di dalam produk — hilangkan ketidakpastian.
+STRUKTUR:
+- Judul seksi: "Di Dalam [Nama Produk], Anda Akan Menemukan..."
+- Buat daftar konten/bab/modul dengan detail:
+  Format setiap item: 🔷 [Nama Bab/Modul] — [deskripsi 1 kalimat tentang apa yang dipelajari dan manfaatnya]
+- Minimal 6-8 item, masing-masing dengan value proposition yang jelas
+- Highlight 2-3 item yang paling "wow" dengan catatan: ⭐ FAVORIT PEMBACA
+- Kalimat penutup: "Semua ini dikemas dalam [jumlah halaman/jam] yang bisa langsung Anda terapkan."
+PANJANG: 200-300 kata.
+` : ''}
 
-**${lpBonuses !== '  (tidak ada bonus tambahan)' ? '10' : '9'}. GARANSI (jika ada)**
-- Template garansi uang kembali 7/14/30 hari
-- Hilangkan risiko keputusan beli
+${lpSections.includes('what_you_get') ? `
+===== ⑨ YANG AKAN DIDAPATKAN — Manfaat & Hasil Nyata =====
+Tujuan: Terjemahkan ISI menjadi HASIL — dari fitur ke manfaat nyata.
+STRUKTUR:
+- Judul: "Apa yang Berubah Setelah Anda Menyelesaikan Ini?"
+- 8-10 manfaat konkret dalam format yang impactful:
+  Format: ✅ [Manfaat/hasil konkret] — [konteks atau timeframe]
+- Pisahkan antara manfaat profesional, personal, dan finansial (jika relevan)
+- Closing: "Ini bukan janji kosong — ini adalah peta jalan yang sudah terbukti."
+PANJANG: 200-250 kata.
+` : ''}
 
-**${lpBonuses !== '  (tidak ada bonus tambahan)' ? '11' : '10'}. FAQ**
-5 pertanyaan yang paling sering ditanyakan calon pembeli + jawaban meyakinkan
+${lpSections.includes('for_who') ? `
+===== ⑩ UNTUK SIAPA — Target Ideal =====
+Tujuan: Kualifikasi pembaca — spesifisitas meningkatkan kepercayaan dan urgensi.
+STRUKTUR:
+- Header: "Apakah Ini untuk Anda?"
+- ✅ COCOK UNTUK ANDA JIKA: (5-6 profil/kondisi spesifik yang sangat relatable)
+  Contoh: "✅ Anda seorang [profesi] yang sudah [kondisi] tapi belum [hasil yang diinginkan]"
+- ❌ INI BUKAN UNTUK ANDA JIKA: (2-3 kondisi — jujur, bukan untuk semua orang)
+- Kalimat penutup: "Jika Anda mengangguk membaca poin di atas, Anda ada di tempat yang tepat."
+PANJANG: 150-200 kata.
+` : ''}
 
-**${lpBonuses !== '  (tidak ada bonus tambahan)' ? '12' : '11'}. CLOSING CTA**
-- Rangkum ulang proposi nilai
-- Sense of urgency
-- Tombol CTA final: "**${lpCTA}**"
+${lpSections.includes('objection_handling') ? `
+===== ⑪ KAMU MUNGKIN BERPIKIR… — Objection Handling =====
+Tujuan: Antisipasi dan jawab keberatan SEBELUM pembaca menyerah dan menutup halaman.
+STRUKTUR:
+- Header: "Saya Tahu Apa yang Mungkin Anda Pikirkan Sekarang..."
+- 4-5 keberatan paling umum dalam format dialog:
+  💬 "Tapi saya tidak punya waktu untuk ini..."
+  → [Jawaban yang empatis + logis + meyakinkan, 2-3 kalimat]
+- Keberatan yang harus dicakup:
+  1. "Terlalu mahal / tidak ada budget"
+  2. "Saya tidak yakin ini berhasil untuk situasi saya"
+  3. "Saya sudah pernah mencoba sesuatu yang serupa, tidak berhasil"
+  4. "Saya tidak punya waktu"
+  5. "Mungkin nanti saja / tidak urgent"
+PANJANG: 250-350 kata.
+` : ''}
 
-=== TEKNIK COPYWRITING YANG HARUS DIGUNAKAN ===
-- Formula PAS (Problem → Agitate → Solution) untuk bagian opening
-- Social proof & authority markers
-- Specificity (angka konkret lebih persuasif dari kata-kata umum)
-- Future pacing ("Bayangkan 30 hari dari sekarang...")
-- Risk reversal (garansi, jaminan)
-- Bahasa yang natural dan conversational, bukan kaku seperti brosur
+${lpSections.includes('myth_buster') ? `
+===== ⑫ BUSTING MITOS — Hancurkan Kepercayaan Keliru =====
+Tujuan: Hilangkan "blokade mental" yang menghambat keputusan beli.
+STRUKTUR:
+- Header: "Mitos yang Menghambat Anda Selama Ini"
+- 3-5 mitos dalam format:
+  ❌ MITOS: "[Kepercayaan keliru yang umum tentang topik/produk ini]"
+  ✅ FAKTA: "[Kebenaran yang membebaskan — dengan bukti atau logika]"
+- Pilih mitos yang benar-benar menjadi penghalang nyata di industri/topik ini
+PANJANG: 200-300 kata.
+` : ''}
+
+${lpSections.includes('case_study') ? `
+===== ⑬ CASE STUDY & TESTIMONI — Bukti Sosial =====
+Tujuan: Buktikan bahwa ini bekerja — dengan cerita nyata yang relatable.
+STRUKTUR:
+- 1 CASE STUDY MINI (template):
+  Situasi awal → Masalah yang dihadapi → Apa yang dilakukan → Hasil konkret setelah [waktu]
+  Format naratif, 100-150 kata, dengan detail yang spesifik
+- 3 TESTIMONI TEMPLATE (fiktif tapi realistis untuk placeholder):
+  Format: ⭐⭐⭐⭐⭐ "[Kutipan yang spesifik tentang hasil nyata, bukan pujian generik]"
+  — [Nama Lengkap], [Jabatan/Profesi], [Kota]
+- Catatan di bawah: "Hasil individual dapat bervariasi — tergantung pada penerapan dan kondisi masing-masing."
+PANJANG: 250-350 kata.
+` : ''}
+
+${lpSections.includes('author_bio') ? `
+===== ⑭ TENTANG PENULIS/KREATOR — Membangun Otoritas =====
+Tujuan: Buat pembaca percaya bahwa penulisnya LAYAK didengarkan.
+STRUKTUR:
+- Mulai dengan achievement yang paling relevan dengan topik (bukan CV panjang)
+- Cerita personal singkat tentang MENGAPA mereka membuat produk ini
+  (perjalanan dari masalah ke solusi — membuat otoritas terasa manusiawi)
+- 3-5 kredensial/pencapaian yang relevan dalam format bullet
+- Quote pribadi yang menggambarkan filosofi atau misi
+- Kalimat penutup yang menjembatani ke produk: "Inilah yang mendorong saya membuat [nama produk]."
+PANJANG: 150-200 kata. Tone: hangat, percaya diri, tapi tidak sombong.
+` : ''}
+
+${lpSections.includes('price_anchoring') ? `
+===== ⑮ PRICE ANCHORING & NILAI SESUNGGUHNYA =====
+Tujuan: Buat harga terasa SANGAT MURAH dibandingkan nilai yang diterima.
+STRUKTUR:
+- Mulai dengan "Berapa Nilai Sebenarnya dari Semua Ini?"
+- Breakdown nilai per komponen:
+  📘 [Nama Produk Utama]: Nilai Rp [estimasi wajar]
+  ${lpBonusesList.map((b, i) => `  🎁 Bonus ${i + 1}: ${b.trim()} — Nilai Rp [estimasi]`).join('\n')}
+  ═══════════════════
+  Total Nilai Sesungguhnya: Rp [total]
+${lpOrigPrice ? `- "Harga normal kami adalah ${lpOrigPrice}..."` : '- Buat perbandingan anchor price yang masuk akal'}
+- Harga spesial hari ini: **${lpPrice}**
+- Equivalen per hari: "Harga ini setara dengan [analogi sederhana, misal: 'segelas kopi sehari selama sebulan']"
+- Tombol CTA: **"${lpCTA}"**
+PANJANG: 150-250 kata.
+` : ''}
+
+${lpSections.includes('bonus') && lpBonusesList.length > 0 ? `
+===== ⑯ BONUS SECTION — Nilai Tambah yang Tak Terduga =====
+Tujuan: Ciptakan "Anda mendapatkan lebih dari yang Anda bayar" — percepat keputusan.
+STRUKTUR:
+- Header: "Tunggu — Ada Lagi yang Anda Dapatkan!"
+- Untuk setiap bonus, tulis:
+  🎁 **BONUS ${lpBonusesList.length > 0 ? '' : '[N]'}: [Nama Bonus]**
+  [Deskripsi 2-3 kalimat: apa isinya, mengapa berharga, apa yang bisa dilakukan dengannya]
+  Nilai Normal: Rp [estimasi wajar]
+  **Hari Ini: GRATIS untuk Anda**
+${lpBonusesList.map((b, i) => `\n🎁 **BONUS ${i + 1}: ${b.trim()}**\n[Tulis deskripsi 2-3 kalimat yang menarik]\nNilai Normal: Rp [estimasi]\n**Hari Ini: GRATIS**`).join('\n')}
+- Kalimat penutup: "Semua bonus ini dirancang untuk memastikan Anda BERHASIL, bukan sekadar membaca."
+PANJANG: 200-350 kata (tergantung jumlah bonus).
+` : ''}
+
+${lpSections.includes('guarantee') && lpGuarantee !== 'none' ? `
+===== ⑰ GARANSI — Risk Reversal =====
+Tujuan: Hilangkan rasa takut salah keputusan — pindahkan risiko ke penjual.
+STRUKTUR:
+- Header dengan badge kepercayaan: 🛡️ "${lpGuaranteeDesc[lpGuarantee]}"
+- Jelaskan prosedur klaim garansi dengan jelas dan mudah
+- Framing yang kuat: "Kami menanggung 100% risiko ini — karena kami YAKIN dengan hasil yang akan Anda dapatkan"
+- Jawaban untuk: "Tapi bagaimana jika saya tidak puas?" → prosedur simple & no-questions-asked
+- Kalimat penutup: "Satu-satunya risiko yang ada sekarang adalah Anda TIDAK mencobanya."
+PANJANG: 150-200 kata.
+` : ''}
+
+${lpSections.includes('recap_offer') ? `
+===== ⑱ RECAP PENAWARAN — Ringkasan Lengkap =====
+Tujuan: Satu pandangan menyeluruh tentang semua yang didapat — perkuat keputusan.
+STRUKTUR:
+- Header: "Inilah Semua yang Anda Dapatkan Hari Ini:"
+- List lengkap dalam format:
+  ✅ [Nama Produk Utama] — Nilai Rp [...]
+  ${lpBonusesList.map((b, i) => `  ✅ Bonus ${i + 1}: ${b.trim()} — Nilai Rp [...]`).join('\n')}
+  ✅ ${lpGuarantee !== 'none' ? lpGuaranteeDesc[lpGuarantee] : 'Support & Panduan Implementasi'} — Senilai ketenangan pikiran
+- "Total Nilai: Rp [total] — Anda Hanya Bayar: **${lpPrice}**"
+- Tombol CTA: **"${lpCTA}"**
+PANJANG: 100-150 kata. Sederhana, visual, dan impact.
+` : ''}
+
+${lpSections.includes('urgency') && lpUrgency !== 'tanpa' ? `
+===== ⑲ URGENCY & KELANGKAAN — Alasan Bertindak SEKARANG =====
+Tujuan: Hilangkan prokrastinasi — berikan alasan konkret dan sah untuk tidak menunggu.
+STRUKTUR: ${lpUrgencyDesc[lpUrgency]}
+- Jelaskan MENGAPA ada batasan ini (bukan sekadar trik marketing — buat terasa real)
+- Konsekuensi konkret jika melewatkan: "Setelah [batas], Anda akan..."
+- Countdown copy atau visual indicator keterbatasan
+- Tombol CTA dengan urgensi: **"YA, ${lpCTA} Sekarang"**
+- Micro-copy: "Jangan biarkan [kondisi masalah] berlanjut lebih lama dari yang diperlukan."
+PANJANG: 100-150 kata.
+` : ''}
+
+${lpSections.includes('faq') ? `
+===== ⑳ FAQ — 10 Pertanyaan Kritis =====
+Tujuan: Jawab semua pertanyaan yang tersisa — hapus alasan terakhir untuk tidak membeli.
+FORMAT: Tulis 10 Q&A, diprioritaskan dari yang paling sering muncul:
+1. Pertanyaan tentang isi/format produk
+2. Pertanyaan tentang kesesuaian untuk level pemula
+3. Pertanyaan tentang garansi dan refund
+4. Pertanyaan tentang cara akses/pengiriman
+5. Pertanyaan tentang harga dan pembayaran
+6. Pertanyaan tentang hasil yang bisa diharapkan
+7. Pertanyaan tentang perbedaan dengan kompetitor
+8. Pertanyaan tentang support/bantuan
+9. Pertanyaan tentang waktu implementasi
+10. Pertanyaan tentang apakah masih relevan untuk situasi spesifik mereka
+Format: **Q: [Pertanyaan]**\nA: [Jawaban yang meyakinkan, 2-4 kalimat]
+PANJANG: 300-500 kata.
+` : ''}
+
+${lpSections.includes('closing_cta') ? `
+===== ㉑ CLOSING CTA FINAL — Pukulan Terakhir =====
+Tujuan: CTA yang paling kuat di seluruh halaman — setelah semua groundwork dibangun.
+STRUKTUR:
+- Ringkasan proposi nilai dalam 2-3 kalimat yang sangat kuat
+- Gambarkan kembali kontras: "Anda bisa menutup halaman ini dan kembali ke situasi yang sama... ATAU..."
+- Call to action emosional + rasional
+- Tombol CTA besar: **"${lpCTA}"**
+- Post-Script (P.S.) yang kuat:
+  P.S. — [Ingatkan kembali satu manfaat terbesar atau urgency terakhir]
+  P.P.S. — [Sebutkan garansi atau jaminan — hilangkan rasa takut terakhir]
+PANJANG: 150-200 kata. Tone: Inspiratif, tulus, bukan manipulatif.
+` : ''}
+
+=== PRINSIP COPYWRITING YANG WAJIB DITERAPKAN ===
+1. **Curiosity Gap**: Selalu sisipkan pertanyaan atau pernyataan yang membuat pembaca HARUS terus scroll
+2. **Specificity Sells**: Angka spesifik (47%, 3 langkah, 90 hari) selalu lebih persuasif dari kata-kata umum
+3. **Future Pacing**: Bawa pembaca ke versi masa depan terbaik mereka — buat terasa nyata
+4. **Social Proof Embeds**: Sisipkan social proof (angka, testimoni mini) secara alami dalam narasi
+5. **Pattern Interrupts**: Gunakan pertanyaan retoris, kata-kata bold, atau pendekatan tak terduga untuk menjaga perhatian
+6. **Pain First, Gain Later**: Mulai dari empati, baru tunjukkan harapan — jangan terburu-buru menjual
 `;
       break;
     }

@@ -2528,103 +2528,216 @@ export function TaskConfigPanel({
         );
       }
 
-      case 'LANDING_PAGE':
+      case 'LANDING_PAGE': {
+        const LP_SECTIONS = [
+          {
+            phase: '🎯 Fase 1 — Pembuka & Masalah',
+            items: [
+              { id: 'attention_headline', label: '① Attention Headline',     desc: 'Hook utama yang menghentikan scroll + subheadline yang memperjelas nilai' },
+              { id: 'early_cta',          label: '② Summary & CTA Awal',      desc: 'Ringkasan cepat untuk pembeli yang sudah siap — CTA pertama di atas fold' },
+              { id: 'the_problem',        label: '③ The Problem',             desc: 'Validasi rasa sakit/frustrasi reader dengan empati mendalam' },
+              { id: 'problem_agitate',    label: '④ Agitasi Masalah',         desc: 'Besarkan konsekuensi jika masalah dibiarkan — transisi menuju solusi' },
+            ],
+          },
+          {
+            phase: '💡 Fase 2 — Membangun Hasrat',
+            items: [
+              { id: 'the_solution',    label: '⑤ The Solution',          desc: 'Reveal produk sebagai solusi — positioning unik yang berbeda dari kompetitor' },
+              { id: 'the_promise',     label: '⑥ The Promise',           desc: 'Transformasi konkret yang dijanjikan: "Dalam X hari/minggu, Anda akan..."' },
+              { id: 'paint_a_picture', label: '⑦ Paint a Picture',       desc: 'Future pacing — visualisasikan kehidupan setelah menggunakan produk' },
+              { id: 'what_you_learn',  label: '⑧ Yang Akan Dipelajari',  desc: 'Kurikulum/isi produk secara detail — perjelas apa yang ada di dalamnya' },
+              { id: 'what_you_get',    label: '⑨ Yang Akan Didapatkan',  desc: 'Manfaat konkret & transformasi terukur setelah menyelesaikan produk' },
+              { id: 'for_who',         label: '⑩ Untuk Siapa (✅/❌)',    desc: 'Target ideal yang cocok dan tidak cocok — spesifisitas meningkatkan trust' },
+            ],
+          },
+          {
+            phase: '🛡️ Fase 3 — Mengatasi Keraguan',
+            items: [
+              { id: 'objection_handling', label: '⑪ Kamu Mungkin Berpikir…', desc: 'Antisipasi & jawab 4-5 keberatan paling umum calon pembeli' },
+              { id: 'myth_buster',        label: '⑫ Busting Mitos',           desc: 'Hancurkan 3-5 kepercayaan keliru yang menghambat keputusan beli' },
+              { id: 'case_study',         label: '⑬ Case Study & Testimoni',  desc: 'Bukti sosial kuat: kisah nyata + template testimoni yang meyakinkan' },
+              { id: 'author_bio',         label: '⑭ Tentang Penulis/Kreator', desc: 'Bangun otoritas & kredibilitas dengan cerita personal yang relevan' },
+            ],
+          },
+          {
+            phase: '💰 Fase 4 — Penawaran & Closing',
+            items: [
+              { id: 'price_anchoring', label: '⑮ Price Anchoring & Nilai',    desc: 'Bandingkan harga dengan nilai: "Biasanya Rp X, hari ini hanya Rp Y"' },
+              { id: 'bonus',           label: '⑯ Bonus Section',              desc: 'Tampilkan bonus dengan nilai estimasi — tingkatkan perceived value' },
+              { id: 'guarantee',       label: '⑰ Garansi (Risk Reversal)',    desc: 'Hilangkan rasa takut salah beli — garansi kepuasan/uang kembali' },
+              { id: 'recap_offer',     label: '⑱ Recap Penawaran',            desc: 'Ringkasan semua yang didapat — perkuat decision sebelum bayar' },
+              { id: 'urgency',         label: '⑲ Urgency & Kelangkaan',       desc: 'Alasan konkret bertindak SEKARANG — batas waktu/stok/harga' },
+              { id: 'faq',             label: '⑳ FAQ (10 Pertanyaan)',         desc: '10 pertanyaan paling kritis yang mempercepat keputusan beli' },
+              { id: 'closing_cta',     label: '㉑ Closing CTA Final',         desc: 'CTA terakhir yang kuat — reinforcement keputusan + postscript' },
+            ],
+          },
+        ];
+
+        const selectedSections = (taskConfig.landingPageSections || '').split('|||').filter(Boolean);
+        const toggleSection = (id: string) => {
+          const parts = (taskConfig.landingPageSections || '').split('|||').filter(Boolean);
+          const updated = parts.includes(id) ? parts.filter(p => p !== id) : [...parts, id];
+          onTaskConfigChange('landingPageSections', updated.join('|||'));
+        };
+        const totalSelected = selectedSections.length;
+
         return (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Tipe Landing Page</Label>
-                <Select
-                  value={taskConfig.landingPageStyle || 'long-form'}
-                  onValueChange={(v) => onTaskConfigChange('landingPageStyle', v)}
-                >
-                  <SelectTrigger data-testid="select-lp-style">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="long-form">Long-Form Sales Letter (konversi tinggi)</SelectItem>
-                    <SelectItem value="short">Short Copy (simpel & langsung)</SelectItem>
-                    <SelectItem value="vsl">VSL Page (Video Sales Letter)</SelectItem>
-                    <SelectItem value="webinar">Webinar Registration Page</SelectItem>
-                  </SelectContent>
-                </Select>
+          <div className="space-y-5">
+
+            {/* IDENTITAS & TUJUAN */}
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Identitas & Tujuan</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>Tipe Landing Page</Label>
+                  <Select value={taskConfig.landingPageStyle || 'long-form'} onValueChange={(v) => onTaskConfigChange('landingPageStyle', v)}>
+                    <SelectTrigger data-testid="select-lp-style"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="long-form">📄 Long-Form Sales Letter</SelectItem>
+                      <SelectItem value="vsl">🎬 VSL Page (Video Sales Letter)</SelectItem>
+                      <SelectItem value="webinar">🎤 Webinar Registration Page</SelectItem>
+                      <SelectItem value="short">⚡ Short Copy (retargeting)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Tujuan Utama</Label>
+                  <Select value={taskConfig.landingPageGoal || 'sell'} onValueChange={(v) => onTaskConfigChange('landingPageGoal', v)}>
+                    <SelectTrigger data-testid="select-lp-goal"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="sell">🛒 Direct Selling (langsung beli)</SelectItem>
+                      <SelectItem value="lead">📩 Kumpulkan Lead (email/WA)</SelectItem>
+                      <SelectItem value="webinar">🎤 Daftar Webinar Gratis</SelectItem>
+                      <SelectItem value="waitlist">⏳ Waitlist / Pre-launch</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label>Tujuan Utama</Label>
-                <Select
-                  value={taskConfig.landingPageGoal || 'sell'}
-                  onValueChange={(v) => onTaskConfigChange('landingPageGoal', v)}
-                >
-                  <SelectTrigger data-testid="select-lp-goal">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="sell">Jual Ebook (direct selling)</SelectItem>
-                    <SelectItem value="lead">Kumpulkan Lead (email/WA)</SelectItem>
-                    <SelectItem value="webinar">Daftar Webinar Gratis</SelectItem>
-                    <SelectItem value="waitlist">Join Waitlist / Pre-launch</SelectItem>
-                  </SelectContent>
-                </Select>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>Format Output</Label>
+                  <Select value={taskConfig.landingPageOutputFormat || 'sections'} onValueChange={(v) => onTaskConfigChange('landingPageOutputFormat', v)}>
+                    <SelectTrigger data-testid="select-lp-format"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="sections">📋 Per Seksi — masing-masing dengan judul jelas</SelectItem>
+                      <SelectItem value="copy">📝 Copy Only — teks bersih tanpa pemisah</SelectItem>
+                      <SelectItem value="html">💻 HTML + CSS — siap upload langsung</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Teks Tombol CTA</Label>
+                  <Input
+                    placeholder="Beli Sekarang / Dapatkan Akses / Daftar"
+                    value={taskConfig.landingPageCTA || 'Beli Sekarang'}
+                    onChange={(e) => onTaskConfigChange('landingPageCTA', e.target.value)}
+                    data-testid="input-lp-cta"
+                  />
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* DETAIL HARGA & PENAWARAN */}
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Detail Harga & Penawaran</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>Harga Jual <span className="text-muted-foreground text-xs">(yang ditampilkan)</span></Label>
+                  <Input
+                    placeholder="Contoh: Rp 97.000"
+                    value={taskConfig.landingPagePrice || ''}
+                    onChange={(e) => onTaskConfigChange('landingPagePrice', e.target.value)}
+                    data-testid="input-lp-price"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Harga Normal/Coret <span className="text-muted-foreground text-xs">(untuk anchoring)</span></Label>
+                  <Input
+                    placeholder="Contoh: Rp 297.000"
+                    value={taskConfig.landingPageOriginalPrice || ''}
+                    onChange={(e) => onTaskConfigChange('landingPageOriginalPrice', e.target.value)}
+                    data-testid="input-lp-original-price"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>Tipe Garansi</Label>
+                  <Select value={taskConfig.landingPageGuaranteeType || '30_days'} onValueChange={(v) => onTaskConfigChange('landingPageGuaranteeType', v)}>
+                    <SelectTrigger data-testid="select-lp-guarantee"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="30_days">✅ Garansi 30 Hari Uang Kembali</SelectItem>
+                      <SelectItem value="14_days">✅ Garansi 14 Hari Uang Kembali</SelectItem>
+                      <SelectItem value="7_days">✅ Garansi 7 Hari Uang Kembali</SelectItem>
+                      <SelectItem value="satisfaction">✅ Garansi Kepuasan (tanpa batas)</SelectItem>
+                      <SelectItem value="none">❌ Tanpa Garansi</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label>Tipe Urgency</Label>
+                  <Select value={taskConfig.landingPageUrgencyType || 'batas_waktu'} onValueChange={(v) => onTaskConfigChange('landingPageUrgencyType', v)}>
+                    <SelectTrigger data-testid="select-lp-urgency"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="batas_waktu">⏰ Batas Waktu (countdown)</SelectItem>
+                      <SelectItem value="batas_stok">📦 Batas Stok/Kuota</SelectItem>
+                      <SelectItem value="kenaikan_harga">📈 Harga Akan Naik</SelectItem>
+                      <SelectItem value="early_bird">🐦 Early Bird (harga spesial)</SelectItem>
+                      <SelectItem value="tanpa">— Tanpa Urgency</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
               <div className="space-y-2">
-                <Label>Harga Produk</Label>
-                <Input
-                  placeholder="Contoh: Rp 97.000 / Rp 197.000 / Gratis"
-                  value={taskConfig.landingPagePrice || ''}
-                  onChange={(e) => onTaskConfigChange('landingPagePrice', e.target.value)}
-                  data-testid="input-lp-price"
+                <Label>Bonus / Materi Tambahan <span className="text-muted-foreground text-xs">(satu per baris, opsional)</span></Label>
+                <Textarea
+                  placeholder={"Contoh:\nWorksheet PDF Implementasi\nTemplate Canva siap edit\nAkses Grup WhatsApp Premium 3 Bulan\nVideo Tutorial Eksklusif 2 Jam"}
+                  value={taskConfig.landingPageBonuses || ''}
+                  onChange={(e) => onTaskConfigChange('landingPageBonuses', e.target.value)}
+                  rows={3}
+                  className="text-sm resize-none"
+                  data-testid="textarea-lp-bonuses"
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Teks Tombol CTA</Label>
-                <Input
-                  placeholder="Contoh: Beli Sekarang / Dapatkan Gratis / Daftar"
-                  value={taskConfig.landingPageCTA || 'Beli Sekarang'}
-                  onChange={(e) => onTaskConfigChange('landingPageCTA', e.target.value)}
-                  data-testid="input-lp-cta"
-                />
+            </div>
+
+            {/* PILIH SEKSI LANDING PAGE */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Pilih Seksi Landing Page</p>
+                <span className="text-xs text-primary">{totalSelected} seksi aktif</span>
+              </div>
+              <div className="space-y-3" data-testid="lp-sections">
+                {LP_SECTIONS.map((phase) => (
+                  <div key={phase.phase} className="space-y-1.5">
+                    <p className="text-[11px] font-semibold text-muted-foreground">{phase.phase}</p>
+                    <div className="grid grid-cols-1 gap-1.5">
+                      {phase.items.map((item) => {
+                        const isSelected = selectedSections.includes(item.id);
+                        return (
+                          <div
+                            key={item.id}
+                            className={cn("flex items-start gap-2 px-3 py-2 rounded-md border cursor-pointer transition-colors", isSelected ? "bg-primary/5 border-primary/25" : "hover:bg-muted/40 border-transparent")}
+                            onClick={() => toggleSection(item.id)}
+                            data-testid={`lp-section-${item.id}`}
+                          >
+                            <Checkbox checked={isSelected} className="mt-0.5 shrink-0 scale-90" />
+                            <div className="min-w-0">
+                              <p className={cn("text-xs font-medium leading-tight", isSelected ? "text-foreground" : "text-muted-foreground")}>{item.label}</p>
+                              <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">{item.desc}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="space-y-2">
-              <Label>Bonus / Materi Tambahan (opsional)</Label>
-              <Textarea
-                placeholder="Contoh: Bonus Worksheet PDF, Template Canva, Akses Grup WA Premium, Video Tutorial 2 Jam..."
-                value={taskConfig.landingPageBonuses || ''}
-                onChange={(e) => onTaskConfigChange('landingPageBonuses', e.target.value)}
-                rows={3}
-                data-testid="textarea-lp-bonuses"
-              />
-              <p className="text-xs text-muted-foreground">Satu bonus per baris. Bonus yang relevan meningkatkan konversi secara signifikan.</p>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Format Output</Label>
-              <Select
-                value={taskConfig.landingPageOutputFormat || 'copy'}
-                onValueChange={(v) => onTaskConfigChange('landingPageOutputFormat', v)}
-              >
-                <SelectTrigger data-testid="select-lp-format">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="copy">Copy Only — Teks siap paste ke builder mana saja</SelectItem>
-                  <SelectItem value="html">HTML + Inline CSS — Siap upload langsung</SelectItem>
-                  <SelectItem value="sections">Per Seksi — Dipisah: Hero, Problem, Solution, dll</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="p-3 rounded-lg bg-primary/5 border border-primary/10">
-              <p className="text-xs text-muted-foreground">
-                🚀 <strong>Hasilnya mencakup:</strong> Headline + Subheadline · Problem Agitation · Unique Value Proposition · Fitur & Manfaat · Testimoni template · FAQ · Harga & CTA · Garansi copy
-              </p>
-            </div>
           </div>
         );
+      }
 
       default:
         return (
@@ -2674,7 +2787,11 @@ export function TaskConfigPanel({
         const focusLabel: Record<string, string> = { full: 'Seluruh buku', intro: 'Intro+Bab1', per_bab: 'Per Bab', single_bab: 'Deep Dive', summary: 'Ringkasan', highlights: 'Highlight' };
         return `${taskConfig.audiobookTone || 'conversational'} | ${taskConfig.audiobookPace || 'medium'} pace | ${focusLabel[taskConfig.audiobookChapterFocus || 'full']}${elCount > 0 ? ` | ${elCount} elemen khusus` : ''}`;
       }
-      case 'LANDING_PAGE': return `${taskConfig.landingPageStyle === 'long-form' ? 'Long-form' : taskConfig.landingPageStyle === 'short' ? 'Short copy' : 'VSL'} landing page${taskConfig.landingPagePrice ? ` · Harga: ${taskConfig.landingPagePrice}` : ''}`;
+      case 'LANDING_PAGE': {
+        const lpSecCount = (taskConfig.landingPageSections || '').split('|||').filter(Boolean).length;
+        const lpStyleShort: Record<string, string> = { 'long-form': 'Long-Form', 'vsl': 'VSL', 'webinar': 'Webinar', 'short': 'Short Copy' };
+        return `${lpStyleShort[taskConfig.landingPageStyle || 'long-form']} | ${lpSecCount} seksi${taskConfig.landingPagePrice ? ` | ${taskConfig.landingPagePrice}` : ''}`;
+      }
       default: return 'Konfigurasi mode';
     }
   };
